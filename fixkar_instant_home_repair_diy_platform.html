@@ -1,0 +1,1832 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FixKar — Instant Home Experts & DIY Guides</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              dark: '#0B1120',
+              card: '#111827',
+              surface: '#1E293B',
+              amber: '#F59E0B',
+              emerald: '#10B981',
+            }
+          },
+          animation: {
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'ping-slow': 'ping 2.5s cubic-bezier(0, 0, 0.2, 1) infinite',
+            'float': 'float 4s ease-in-out infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-8px)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom subtle grid background for hero & radar map */
+    .bg-grid-slate {
+      background-image: linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .map-grid {
+      background-color: #0f172a;
+      background-image: 
+        radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.12) 0%, transparent 65%),
+        linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: 100% 100%, 28px 28px, 28px 28px;
+    }
+    /* Hide scrollbar for clean horizontal pills */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Safe area padding for iOS/Android bottom notch */
+    .pb-safe {
+      padding-bottom: env(safe-area-inset-bottom, 0.75rem);
+    }
+  </style>
+</head>
+<body class="bg-brand-dark text-slate-100 font-sans antialiased selection:bg-amber-500 selection:text-slate-950 overflow-x-hidden pb-20 md:pb-0">
+
+  <!-- Toast Notification Banner (Replaces alert) -->
+  <div id="toast-container" class="fixed top-16 sm:top-auto sm:bottom-5 right-0 sm:right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-brand-dark/90 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
+      <!-- Brand Logo -->
+      <a href="#" class="flex items-center gap-2 group shrink-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 shadow-lg shadow-amber-500/20 group-hover:scale-105 transition-transform">
+          <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 004.486-6.336l-3.276 3.277a3.004 3.004 0 01-2.25-2.25l3.276-3.276a4.5 4.5 0 00-6.336 4.486c.091 1.076-.071 2.264-.904 2.95l-.102.085m-1.745 1.437L5.909 7.5H4.5L2.25 3.75l1.5-1.5L7.5 4.5v1.409l4.26 4.26m-1.745 1.437l1.745-1.437m6.615 8.206L15.75 15.75M4.867 19.125h.008v.008h-.008v-.008z" />
+          </svg>
+        </div>
+        <div>
+          <span class="text-lg sm:text-xl font-extrabold tracking-tight text-white">Fix<span class="text-amber-400">Kar</span></span>
+          <span class="hidden sm:inline-block ml-1.5 text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">30-Min Live</span>
+        </div>
+      </a>
+
+      <!-- Nav Links (Desktop) -->
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
+        <a href="#book-now" class="hover:text-amber-400 transition-colors">Book Expert</a>
+        <a href="#trusted-experts" class="hover:text-amber-400 transition-colors flex items-center gap-1.5">
+          Trusted Pros
+          <span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded-full font-semibold">Verified</span>
+        </a>
+        <a href="#diy-hub" class="hover:text-amber-400 transition-colors flex items-center gap-1.5">
+          Free DIY Guides
+          <span class="text-[10px] bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded-full font-semibold">FREE</span>
+        </a>
+        <a href="#memberships" class="hover:text-amber-400 transition-colors">Premium Passes</a>
+        <button onclick="openTrackingDrawer()" id="nav-active-booking-btn" class="hidden items-center gap-2 text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-3 py-1.5 rounded-full text-xs font-semibold hover:bg-emerald-500/20 transition">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          Live Booking
+        </button>
+      </nav>
+
+      <!-- User Location & Auth Action -->
+      <div class="flex items-center gap-2">
+        <button onclick="openAuthModal('address')" class="flex items-center gap-1 text-[11px] sm:text-xs bg-slate-800/90 hover:bg-slate-800 border border-slate-700/80 px-2.5 sm:px-3 py-2 rounded-xl text-slate-200 transition max-w-[130px] sm:max-w-[190px] truncate">
+          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+          </svg>
+          <span id="header-address-label" class="truncate">Andheri West</span>
+        </button>
+
+        <button id="auth-header-btn" onclick="openAuthModal('login')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm px-3 sm:px-4 py-2 rounded-xl transition shadow-md shadow-amber-500/15 flex items-center gap-1.5 shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+          </svg>
+          <span id="header-user-label">OTP Login</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section + Interactive Uber-Style Instant Booking Widget -->
+  <section id="book-now" class="relative overflow-hidden bg-grid-slate border-b border-slate-800/80 pt-5 pb-12 sm:pt-8 sm:pb-16 lg:pt-14 lg:pb-24">
+    <!-- Decorative Ambient Glows -->
+    <div class="absolute -top-24 -left-24 w-72 sm:w-96 h-72 sm:h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute top-1/3 -right-24 w-72 sm:w-96 h-72 sm:h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 relative z-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-center">
+        
+        <!-- Left Column: Value Proposition & Custom Vector Illustration -->
+        <div class="lg:col-span-6 space-y-4 sm:space-y-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/90 border border-slate-700/80 text-[11px] sm:text-xs font-medium text-amber-300 shadow-sm">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+            <span>142 Verified Experts Active Near You</span>
+          </div>
+
+          <h1 class="text-[28px] sm:text-5xl lg:text-[52px] font-extrabold tracking-tight text-white leading-[1.15]">
+            Ghar ki har problem ka <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-amber-300 to-emerald-400">instant solution.</span>
+          </h1>
+
+          <p class="text-slate-300 text-sm sm:text-lg max-w-xl leading-relaxed">
+            Book <strong class="text-emerald-400">Police &amp; Aadhaar KYC-verified</strong> Plumbers, Electricians &amp; AC Technicians at your doorstep in <strong class="text-white">30 minutes</strong>—or fix everyday issues yourself with our <strong class="text-amber-400">100% Free Step-by-Step DIY Guides</strong>.
+          </p>
+
+          <!-- Dual Action Quick Pills -->
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
+            <a href="#diy-hub" class="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-3 sm:py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-xs sm:text-sm font-semibold text-amber-300 transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
+              </svg>
+              <span>Free DIY Guides</span>
+            </a>
+            <button type="button" onclick="toggleChatbot(true)" class="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-3 sm:py-2.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-xs sm:text-sm font-semibold text-emerald-300 transition">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+              <span>Ask AI Sahayak</span>
+            </button>
+          </div>
+
+          <!-- Custom Vector Hero Card: Live Dispatch Preview -->
+          <div class="hidden sm:flex items-center gap-4 p-4 rounded-2xl bg-slate-900/80 border border-slate-800 max-w-md animate-float">
+            <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-2xl shrink-0">
+              🛠️
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-extrabold text-white">30-Min Express Arrival</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">OTP Secured</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-0.5">Live GPS tracking, transparent rate card &amp; ₹10,000 home protection.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Uber-Style Instant Booking Widget -->
+        <div class="lg:col-span-6">
+          <div class="bg-slate-900/95 backdrop-blur-xl border border-slate-700/80 rounded-3xl p-4 sm:p-7 shadow-2xl space-y-4 sm:space-y-5">
+            
+            <!-- Widget Header -->
+            <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-3.5 sm:pb-4">
+              <div>
+                <h2 class="text-base sm:text-xl font-extrabold text-white">Book a Doorstep Expert</h2>
+                <p class="text-[11px] sm:text-xs text-slate-400">Select category, describe issue &amp; dispatch in 1 tap</p>
+              </div>
+              <span id="membership-badge-booking" class="text-[11px] sm:text-xs font-bold px-2.5 sm:px-3 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700 shrink-0">
+                Standard Pass
+              </span>
+            </div>
+
+            <!-- Address Bar -->
+            <div class="flex items-center justify-between gap-2 bg-slate-950/90 border border-slate-800 rounded-2xl px-3 sm:px-3.5 py-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+                <div class="truncate">
+                  <span class="block text-[10px] uppercase tracking-wider font-bold text-slate-500">Service Address</span>
+                  <span id="booking-address-text" class="text-xs font-semibold text-slate-200 truncate block">Flat 402, Green View Apt, Andheri West (400053)</span>
+                </div>
+              </div>
+              <button type="button" onclick="openAuthModal('address')" class="text-xs font-bold text-amber-400 hover:text-amber-300 shrink-0 px-2.5 py-1.5 rounded-lg bg-amber-500/10">
+                Change
+              </button>
+            </div>
+
+            <!-- 6 Service Category Grid (2 cols on small mobile, 3 cols on sm+) -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">1. Choose Expert Category</label>
+              <div id="service-category-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-2.5">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- Problem Input & Quick Issue Chips -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">2. What Needs Fixing?</label>
+              <input id="problem-input" type="text" placeholder="e.g. Bathroom tap leaking continuously..." class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-3 text-sm text-white placeholder-slate-500 outline-none" />
+              <div id="quick-issue-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar mt-2 pb-1">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- Dispatch Speed Toggle -->
+            <div class="grid grid-cols-2 gap-1.5 sm:gap-2 bg-slate-950 p-1.5 rounded-xl border border-slate-800">
+              <button id="btn-speed-instant" type="button" onclick="setBookingSpeed('instant')" class="py-2.5 px-2 rounded-lg text-[11px] sm:text-xs font-bold bg-amber-500 text-slate-950 transition shadow">
+                ⚡ 30-Min Express (+₹49)
+              </button>
+              <button id="btn-speed-scheduled" type="button" onclick="setBookingSpeed('scheduled')" class="py-2.5 px-2 rounded-lg text-[11px] sm:text-xs font-semibold text-slate-400 hover:text-white transition">
+                📅 Schedule Later (₹0)
+              </button>
+            </div>
+
+            <!-- 6 Service Category Grid -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">1. Choose Expert Category</label>
+              <div id="service-category-grid" class="grid grid-cols-3 gap-2.5">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- Problem Input & Quick Issue Chips -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">2. What Needs Fixing?</label>
+              <input id="problem-input" type="text" placeholder="e.g. Bathroom tap leaking continuously..." class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500 outline-none" />
+              <div id="quick-issue-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar mt-2 pb-0.5">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- Dispatch Speed Toggle -->
+            <div class="grid grid-cols-2 gap-2 bg-slate-950 p-1.5 rounded-xl border border-slate-800">
+              <button id="btn-speed-instant" type="button" onclick="setBookingSpeed('instant')" class="py-2 px-2 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition shadow">
+                ⚡ 30-Min Express (+₹49)
+              </button>
+              <button id="btn-speed-scheduled" type="button" onclick="setBookingSpeed('scheduled')" class="py-2 px-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">
+                📅 Schedule Later (₹0 Fee)
+              </button>
+            </div>
+
+            <!-- Live Fare Breakdown -->
+            <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3.5 space-y-1.5 text-xs">
+              <div class="flex justify-between text-slate-400">
+                <span id="fare-service-label">Plumber Inspection &amp; Base Visit</span>
+                <span id="fare-base-amount" class="text-slate-200 font-semibold">₹149</span>
+              </div>
+              <div class="flex justify-between text-slate-400">
+                <span>Express 30-Min Dispatch Fee</span>
+                <span id="fare-dispatch-amount" class="text-slate-200 font-semibold">₹49</span>
+              </div>
+              <div id="fare-discount-row" class="hidden justify-between text-emerald-400 font-semibold">
+                <span>HomeCare Elite VIP Savings</span>
+                <span id="fare-discount-amount">-₹79</span>
+              </div>
+              <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
+                <span class="font-bold text-white text-sm">Estimated Total</span>
+                <span id="fare-total-amount" class="text-lg font-extrabold text-amber-400">₹198</span>
+              </div>
+            </div>
+
+            <!-- Primary CTA Button -->
+            <button type="button" onclick="initiateBooking()" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-extrabold text-sm sm:text-base shadow-xl shadow-amber-500/20 transition transform active:scale-[0.99]">
+              Request Instant Expert →
+            </button>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Dual Premium Plans Section (DIY Pro Plus vs HomeCare Elite Dispatch) -->
+  <section id="memberships" class="py-16 sm:py-24 bg-brand-dark border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-14">
+        <span class="text-xs font-bold uppercase tracking-widest text-amber-400 bg-amber-500/10 border border-amber-500/20 px-3 py-1 rounded-full">Basic DIY Steps Are 100% Free • Upgrade for VIP Care</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-4">Fix It Yourself or Book a Trusted Pro — Your Choice.</h2>
+        <p class="text-slate-400 mt-3 text-sm sm:text-base">
+          All core step-by-step repair guides are <strong class="text-white">free for everyone</strong>. Upgrade to <strong class="text-amber-300">DIY Pro Plus</strong> for live 1-on-1 master technician video assistance, or choose <strong class="text-emerald-400">HomeCare Elite</strong> for zero-visiting-fee doorstep dispatch.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+        
+        <!-- Plan 1: DIY Pro Plus Pass -->
+        <div id="plan-card-diy" class="relative rounded-3xl bg-slate-900/90 border border-slate-700/80 p-7 sm:p-8 flex flex-col justify-between hover:border-amber-500/60 transition-all shadow-xl">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                📹 Live Master Technician Support
+              </span>
+              <span id="badge-diy-active" class="hidden px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500 text-slate-950">
+                ACTIVE PASS
+              </span>
+            </div>
+
+            <h3 class="text-2xl font-extrabold text-white">DIY Pro Plus</h3>
+            <p class="text-slate-400 text-sm mt-1">Basic fixing steps are free—get live 1-on-1 video guidance when fixing tricky issues yourself.</p>
+
+            <div class="mt-6 flex items-baseline gap-1">
+              <span class="text-4xl font-extrabold text-white">₹199</span>
+              <span class="text-slate-400 text-sm">/ month</span>
+            </div>
+
+            <ul class="mt-6 space-y-3.5 text-sm text-slate-300">
+              <li class="flex items-start gap-2.5">
+                <svg class="w-5 h-5 text-amber-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                <span><strong>Live 1-on-1 Technician Video Call:</strong> Point your phone camera at the leaking pipe or MCB box and get guided live.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <svg class="w-5 h-5 text-amber-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                <span><strong>Exact Spare-Part Finder &amp; Blueprints:</strong> Advanced wiring, geyser thermostat &amp; appliance schematics.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <svg class="w-5 h-5 text-amber-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                <span><strong>Free Escalation Credit:</strong> If a DIY fix needs an expert, ₹199 is credited toward your doorstep booking!</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="mt-8 pt-6 border-t border-slate-800">
+            <button id="btn-activate-diy" onclick="activateMembership('diy')" class="w-full py-3.5 px-5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition shadow-lg shadow-amber-500/20">
+              Activate DIY Pro Plus (₹199/mo)
+            </button>
+          </div>
+        </div>
+
+        <!-- Plan 2: HomeCare Elite Pass -->
+        <div id="plan-card-elite" class="relative rounded-3xl bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-emerald-500/70 p-7 sm:p-8 flex flex-col justify-between shadow-2xl shadow-emerald-500/10">
+          <div class="absolute -top-3.5 right-6 bg-emerald-500 text-slate-950 text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full shadow">
+            Most Popular • Doorstep VIP
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                🚐 Ghar Par Trusted Expert Dispatch
+              </span>
+              <span id="badge-elite-active" class="hidden px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500 text-slate-950">
+                ACTIVE PASS
+              </span>
+            </div>
+
+            <h3 class="text-2xl font-extrabold text-white">HomeCare Elite Pass</h3>
+            <p class="text-slate-400 text-sm mt-1">Priority 30-minute doorstep worker booking + includes DIY Pro Plus live calls free!</p>
+
+            <div class="mt-6 flex items-baseline gap-1">
+              <span class="text-4xl font-extrabold text-white">₹499</span>
+              <span class="text-slate-400 text-sm">/ month</span>
+            </div>
+
+            <ul class="mt-6 space-y-3.5 text-sm text-slate-300">
+              <li class="flex items-start gap-2.5">
+                <svg class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                <span><strong>₹0 Visiting &amp; Express Dispatch Fees:</strong> Unlimited doorstep bookings without paying inspection charges.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <svg class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                <span><strong>20% Flat Discount on All Labor:</strong> Save big on plumbing, electrical, carpentry &amp; AC servicing.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <svg class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                <span><strong>30-Day Rework Warranty + ₹10,000 Protection:</strong> Complete peace of mind with background-verified experts.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="mt-8 pt-6 border-t border-slate-800">
+            <button id="btn-activate-elite" onclick="activateMembership('elite')" class="w-full py-3.5 px-5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition shadow-lg shadow-emerald-500/25">
+              Activate HomeCare Elite (₹499/mo)
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive FREE DIY Tutorial Hub -->
+  <section id="diy-hub" class="py-16 sm:py-24 bg-slate-950/60 border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+        <div>
+          <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-400 mb-2">
+            <span>🛠️ FixKar Free DIY Academy</span>
+            <span>•</span>
+            <span id="diy-access-status-pill" class="text-emerald-300 font-bold">100% Free Step-by-Step Guides for Everyone</span>
+          </div>
+          <h2 class="text-3xl font-extrabold text-white">Free Step-by-Step Fixing Guides</h2>
+          <p class="text-slate-400 text-sm mt-1 max-w-2xl">Apun khudse kaise solve kar sakte hain — every essential home repair guide, tool checklist, and safety tip is completely free to read and follow.</p>
+        </div>
+
+        <!-- Filter Buttons -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button onclick="filterDiyTutorials('all')" class="diy-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-500 text-slate-950 transition" data-cat="all">All Free Guides</button>
+          <button onclick="filterDiyTutorials('Plumbing')" class="diy-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white transition" data-cat="Plumbing">Plumbing</button>
+          <button onclick="filterDiyTutorials('Electrical')" class="diy-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white transition" data-cat="Electrical">Electrical</button>
+          <button onclick="filterDiyTutorials('Appliances')" class="diy-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white transition" data-cat="Appliances">AC &amp; Appliances</button>
+        </div>
+      </div>
+
+      <!-- DIY Cards Grid -->
+      <div id="diy-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Trusted & Background-Verified Servicing Section -->
+  <section id="trusted-experts" class="py-16 sm:py-24 bg-brand-dark border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+        <div class="max-w-2xl">
+          <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-3 py-1 rounded-full mb-3">
+            🛡️ 100% Trusted &amp; Verified Servicing
+          </span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-white">Sirf Trusted &amp; Verified Experts Aapke Ghar Aate Hain</h2>
+          <p class="text-slate-400 text-sm sm:text-base mt-2">
+            Your family's safety comes first. Every FixKar worker passes a strict 4-step background, police record, Aadhaar KYC, and practical skill verification before entering any home.
+          </p>
+        </div>
+
+        <!-- 3 Trust Pillars Strip -->
+        <div class="grid grid-cols-3 gap-3 shrink-0">
+          <div class="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 text-center">
+            <span class="text-xl font-extrabold text-emerald-400 block">100%</span>
+            <span class="text-[11px] text-slate-400 font-medium">Police &amp; Aadhaar KYC</span>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 text-center">
+            <span class="text-xl font-extrabold text-amber-400 block">₹10,000</span>
+            <span class="text-[11px] text-slate-400 font-medium">Home Damage Cover</span>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 text-center">
+            <span class="text-xl font-extrabold text-sky-400 block">4-Digit</span>
+            <span class="text-[11px] text-slate-400 font-medium">Doorstep OTP Lock</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Verified Technician Roster Cards -->
+      <div id="trusted-pros-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- How Uber-Style OTP & Live Tracking Works -->
+  <section class="py-16 sm:py-20 bg-brand-dark">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Better Than Calling Local Random Numbers</h2>
+        <p class="text-slate-400 text-sm mt-2">Transparent rate cards, live GPS arrival radar, and mandatory 4-digit OTP handshake.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800">
+          <div class="w-11 h-11 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center font-extrabold text-lg mb-4">1</div>
+          <h3 class="text-lg font-bold text-white">Instant Radar Match</h3>
+          <p class="text-slate-400 text-sm mt-1.5">Our dispatch engine locates the nearest verified specialist within 3 km of your saved address.</p>
+        </div>
+        <div class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800">
+          <div class="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center font-extrabold text-lg mb-4">2</div>
+          <h3 class="text-lg font-bold text-white">4-Digit Start-Job OTP</h3>
+          <p class="text-slate-400 text-sm mt-1.5">Just like Uber rides, verify your technician's identity at your door using your unique 4-digit PIN.</p>
+        </div>
+        <div class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800">
+          <div class="w-11 h-11 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center font-extrabold text-lg mb-4">3</div>
+          <h3 class="text-lg font-bold text-white">Digital Rate Card &amp; Warranty</h3>
+          <p class="text-slate-400 text-sm mt-1.5">No haggling or surprise charges. Pay securely after work completes with a 30-day FixKar warranty.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-slate-950 border-t border-slate-800/90 py-10 text-sm text-slate-400">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <span class="text-lg font-extrabold text-white">Fix<span class="text-amber-400">Kar</span></span>
+        <span class="text-slate-600">|</span>
+        <span>Mumbai • Pune • Bengaluru • Delhi NCR</span>
+      </div>
+      <p class="text-xs text-slate-500">© 2026 FixKar Home Technologies Pvt. Ltd. Built for instant doorstep repairs &amp; DIY learning.</p>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: FREE DIY TUTORIAL STEP-BY-STEP PLAYER                        -->
+  <!-- ===================================================================== -->
+  <div id="diy-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 shadow-2xl relative">
+      <button onclick="closeDiyModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white p-1.5 rounded-lg bg-slate-800">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+      </button>
+
+      <div id="diy-modal-content">
+        <!-- Populated dynamically when a tutorial is clicked -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: TECHNICIAN POLICE & KYC VERIFICATION CERTIFICATE             -->
+  <!-- ===================================================================== -->
+  <div id="trust-cert-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border border-emerald-500/40 rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl relative">
+      <button onclick="closeTrustCertModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white p-1.5 rounded-lg bg-slate-800">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+      </button>
+      <div id="trust-cert-content"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FLOATING AI REPAIR CHATBOT ("FIXKAR SAHAYAK AI")                      -->
+  <!-- ===================================================================== -->
+  <div class="fixed bottom-20 md:bottom-5 right-3.5 sm:right-5 z-40 flex flex-col items-end">
+    <!-- Expandable Chat Window -->
+    <div id="chatbot-window" class="hidden mb-3 w-[calc(100vw-1.75rem)] sm:w-96 bg-slate-900/95 backdrop-blur-xl border border-slate-700/90 rounded-3xl shadow-2xl overflow-hidden flex-col">
+      <!-- Chat Header -->
+      <div class="bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 border-b border-slate-800 px-4 py-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-emerald-500 flex items-center justify-center text-slate-950 font-extrabold shadow">
+            🤖
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h4 class="text-sm font-extrabold text-white">FixKar Sahayak AI</h4>
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            </div>
+            <p class="text-[11px] text-slate-400">Free Repair Help • Instant Booking • Trust Info</p>
+          </div>
+        </div>
+        <button onclick="toggleChatbot(false)" class="text-slate-400 hover:text-white p-1.5 rounded-lg bg-slate-800/80">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" /></svg>
+        </button>
+      </div>
+
+      <!-- Messages Feed -->
+      <div id="chat-messages-feed" class="p-4 h-72 overflow-y-auto space-y-3 text-xs sm:text-[13px] bg-slate-950/60">
+        <!-- Initial welcome message rendered by JS -->
+      </div>
+
+      <!-- Quick Prompt Chips -->
+      <div class="px-3 py-2 bg-slate-900 border-t border-slate-800/80 flex gap-1.5 overflow-x-auto no-scrollbar">
+        <button onclick="sendQuickChat('Tap is leaking, how to fix?')" class="shrink-0 px-2.5 py-1 rounded-full bg-slate-800 hover:bg-amber-500/20 hover:text-amber-300 border border-slate-700 text-[11px] text-slate-300 transition">💧 Tap Leaking</button>
+        <button onclick="sendQuickChat('MCB tripping repeatedly')" class="shrink-0 px-2.5 py-1 rounded-full bg-slate-800 hover:bg-amber-500/20 hover:text-amber-300 border border-slate-700 text-[11px] text-slate-300 transition">⚡ MCB Trip</button>
+        <button onclick="sendQuickChat('Are workers police verified?')" class="shrink-0 px-2.5 py-1 rounded-full bg-slate-800 hover:bg-emerald-500/20 hover:text-emerald-300 border border-slate-700 text-[11px] text-slate-300 transition">🛡️ Worker Safety</button>
+        <button onclick="sendQuickChat('AC not cooling properly')" class="shrink-0 px-2.5 py-1 rounded-full bg-slate-800 hover:bg-amber-500/20 hover:text-amber-300 border border-slate-700 text-[11px] text-slate-300 transition">❄️ AC Cooling</button>
+      </div>
+
+      <!-- Input Bar -->
+      <form onsubmit="handleChatSubmit(event)" class="p-3 bg-slate-900 border-t border-slate-800 flex items-center gap-2">
+        <input id="chat-user-input" type="text" placeholder="Ask any repair problem or pricing..." class="flex-1 bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2.5 text-sm sm:text-xs text-white placeholder-slate-500 outline-none" />
+        <button type="submit" class="p-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition shrink-0" aria-label="Send message">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" /></svg>
+        </button>
+      </form>
+    </div>
+
+    <!-- Floating Toggle Button (Desktop Only - Mobile uses Bottom Nav Bar) -->
+    <button id="chatbot-toggle-btn" onclick="toggleChatbot()" class="hidden md:flex group items-center gap-2.5 bg-gradient-to-r from-amber-500 to-emerald-500 hover:from-amber-400 hover:to-emerald-400 text-slate-950 font-extrabold px-4 py-3 rounded-full shadow-2xl shadow-emerald-500/25 transition-all transform hover:scale-105">
+      <span class="text-lg">💬</span>
+      <span class="text-xs sm:text-sm">Ask FixKar AI</span>
+    </button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MOBILE BOTTOM APP NAVIGATION BAR (VISIBLE ON MOBILE & TABLET)         -->
+  <!-- ===================================================================== -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur-lg border-t border-slate-800/90 pb-safe">
+    <div class="grid grid-cols-5 h-16 items-center text-[11px] font-semibold">
+      <a href="#book-now" class="flex flex-col items-center justify-center gap-1 text-amber-400 py-1">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l6.837-5.63" /></svg>
+        <span>Book</span>
+      </a>
+      <a href="#diy-hub" class="flex flex-col items-center justify-center gap-1 text-slate-300 hover:text-amber-400 py-1">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" /></svg>
+        <span>Free DIY</span>
+      </a>
+      <a href="#trusted-experts" class="flex flex-col items-center justify-center gap-1 text-slate-300 hover:text-emerald-400 py-1">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" /></svg>
+        <span>Trusted</span>
+      </a>
+      <a href="#memberships" class="flex flex-col items-center justify-center gap-1 text-slate-300 hover:text-amber-400 py-1">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" /></svg>
+        <span>Passes</span>
+      </a>
+      <button type="button" onclick="toggleChatbot()" class="flex flex-col items-center justify-center gap-1 text-emerald-400 py-1">
+        <span class="text-base leading-none">💬</span>
+        <span>AI Help</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: OTP REGISTRATION & SERVICE ADDRESS MODAL                     -->
+  <!-- ===================================================================== -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-slate-900 border-t sm:border border-slate-700 rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 sm:p-7 shadow-2xl relative max-h-[92vh] overflow-y-auto">
+      <button onclick="closeAuthModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white p-2 rounded-xl bg-slate-800">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+      </button>
+
+      <!-- Modal Switch Tabs -->
+      <div class="inline-flex bg-slate-950 p-1 rounded-xl border border-slate-800 mb-5">
+        <button id="tab-auth-login" onclick="switchAuthTab('login')" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition">
+          Mobile &amp; OTP
+        </button>
+        <button id="tab-auth-address" onclick="switchAuthTab('address')" class="px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">
+          Service Address
+        </button>
+      </div>
+
+      <!-- View A: Phone/Name Registration + OTP -->
+      <div id="auth-view-login" class="space-y-4">
+        <div>
+          <h3 class="text-xl font-extrabold text-white">Quick Login / Register</h3>
+          <p class="text-xs text-slate-400 mt-1">Verify your mobile number via 4-digit OTP to track bookings &amp; passes.</p>
+        </div>
+
+        <div id="otp-step-phone" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Full Name</label>
+            <input id="reg-name-input" type="text" placeholder="e.g. Rohan Sharma" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-400 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Mobile Number (+91)</label>
+            <div class="flex">
+              <span class="inline-flex items-center px-3 rounded-l-xl border border-r-0 border-slate-700 bg-slate-800 text-slate-300 text-sm font-semibold">+91</span>
+              <input id="reg-phone-input" type="tel" maxlength="10" placeholder="9876543210" class="w-full bg-slate-950 border border-slate-700 rounded-r-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-400 outline-none" />
+            </div>
+          </div>
+          <button onclick="sendLoginOtp()" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition">
+            Send 4-Digit OTP
+          </button>
+        </div>
+
+        <div id="otp-step-verify" class="hidden space-y-4">
+          <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-300 flex items-center justify-between">
+            <span>OTP sent to <strong id="display-sent-phone">+91 9876543210</strong></span>
+            <span class="font-mono font-bold bg-emerald-500/20 px-2 py-0.5 rounded text-emerald-200">Code: <span id="simulated-login-otp-hint">4829</span></span>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-2">Enter 4-Digit Verification Code</label>
+            <div class="grid grid-cols-4 gap-3">
+              <input type="text" maxlength="1" class="otp-digit-box text-center text-xl font-extrabold bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl py-3 text-white outline-none" oninput="handleOtpInput(this, 0)" />
+              <input type="text" maxlength="1" class="otp-digit-box text-center text-xl font-extrabold bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl py-3 text-white outline-none" oninput="handleOtpInput(this, 1)" />
+              <input type="text" maxlength="1" class="otp-digit-box text-center text-xl font-extrabold bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl py-3 text-white outline-none" oninput="handleOtpInput(this, 2)" />
+              <input type="text" maxlength="1" class="otp-digit-box text-center text-xl font-extrabold bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl py-3 text-white outline-none" oninput="handleOtpInput(this, 3)" />
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            <button onclick="resetOtpStep()" class="px-4 py-3 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold hover:text-white">Back</button>
+            <button onclick="verifyLoginOtp()" class="flex-1 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition">
+              Verify &amp; Continue
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- View B: Address Selection & Entry -->
+      <div id="auth-view-address" class="hidden space-y-4">
+        <div>
+          <h3 class="text-xl font-extrabold text-white">Doorstep Service Location</h3>
+          <p class="text-xs text-slate-400 mt-1">Where should our technician arrive?</p>
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Flat / House No. &amp; Building</label>
+            <input id="addr-flat-input" type="text" value="Flat 402, Green View Apt" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-400 outline-none" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Locality / Area</label>
+              <input id="addr-area-input" type="text" value="Andheri West" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-400 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Pincode</label>
+              <input id="addr-pin-input" type="text" value="400053" maxlength="6" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-400 outline-none" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">City</label>
+            <select id="addr-city-input" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-400 outline-none">
+              <option value="Mumbai">Mumbai, Maharashtra</option>
+              <option value="Pune">Pune, Maharashtra</option>
+              <option value="Bengaluru">Bengaluru, Karnataka</option>
+              <option value="Delhi NCR">Delhi NCR</option>
+            </select>
+          </div>
+          <button onclick="saveServiceAddress()" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition">
+            Confirm Service Address
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: DIY TUTORIAL STEP-BY-STEP PLAYER                             -->
+  <!-- ===================================================================== -->
+  <div id="diy-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 shadow-2xl relative">
+      <button onclick="closeDiyModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white p-1.5 rounded-lg bg-slate-800">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+          <button onclick="closeAuthModal()" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition">
+            Confirm Service Address
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: UBER-STYLE LIVE DISPATCH & TECHNICIAN OTP TRACKER            -->
+  <!-- ===================================================================== -->
+  <div id="tracking-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl">
+      
+      <!-- Top Live Radar Map Canvas -->
+      <div class="relative h-60 map-grid border-b border-slate-800 overflow-hidden p-4 flex flex-col justify-between">
+        <!-- Top Status Pill -->
+        <div class="flex items-center justify-between z-10">
+          <span id="dispatch-status-badge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-950/90 border border-emerald-500/40 text-xs font-bold text-emerald-400">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            Expert En Route • <span id="dispatch-eta-text">12 mins away</span>
+          </span>
+          <button onclick="closeTrackingDrawer()" class="text-xs bg-slate-950/85 hover:bg-slate-800 text-slate-300 px-3 py-1.5 rounded-full border border-slate-700">
+            Minimize
+          </button>
+        </div>
+
+        <!-- Animated SVG Route & Moving Technician Marker -->
+        <svg viewBox="0 0 400 160" class="w-full h-full absolute inset-0 pointer-events-none">
+          <!-- Route Path -->
+          <path d="M 70 120 Q 190 35 330 85" fill="none" stroke="#334155" stroke-width="5" stroke-linecap="round"/>
+          <path id="live-route-progress" d="M 70 120 Q 190 35 330 85" fill="none" stroke="#10B981" stroke-width="5" stroke-linecap="round" stroke-dasharray="300" stroke-dashoffset="160"/>
+          
+          <!-- Customer Home Pin (Right) -->
+          <g transform="translate(330, 85)">
+            <circle r="16" fill="#F59E0B" fill-opacity="0.25"/>
+            <circle r="7" fill="#F59E0B" stroke="#0B1120" stroke-width="2"/>
+            <text x="-22" y="-14" fill="#FDE68A" font-size="10" font-weight="bold">Your Home</text>
+          </g>
+
+          <!-- Moving Worker Pin -->
+          <g id="worker-map-pin" transform="translate(150, 72)">
+            <circle r="18" fill="#10B981" fill-opacity="0.25"/>
+            <circle r="9" fill="#10B981" stroke="#0B1120" stroke-width="2"/>
+            <text x="-24" y="22" fill="#A7F3D0" font-size="10" font-weight="bold">Expert Live</text>
+          </g>
+        </svg>
+
+        <!-- Bottom Address Strip -->
+        <div class="z-10 bg-slate-950/85 backdrop-blur-sm border border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between text-xs">
+          <span class="text-slate-400 truncate">Destination: <strong id="tracking-dest-address" class="text-slate-200">Flat 402, Andheri West</strong></span>
+          <span id="tracking-booking-id" class="font-mono text-amber-400 font-semibold shrink-0 ml-2">#FK-8921</span>
+        </div>
+      </div>
+
+      <!-- Technician Profile & Mandatory 4-Digit Start-Job OTP -->
+      <div class="p-5 sm:p-6 space-y-5">
+        <div class="flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <!-- Vector Technician Avatar -->
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-extrabold text-xl shadow-md">
+              RK
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h4 id="assigned-tech-name" class="text-base font-extrabold text-white">Rajesh Kumar</h4>
+                <span class="text-xs bg-emerald-500/15 text-emerald-400 px-2 py-0.5 rounded-full font-bold">4.9 ★</span>
+              </div>
+              <p id="assigned-tech-role" class="text-xs text-slate-400">Master Plumber • 8 Yrs Exp • Police Verified</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">Vehicle: MH-02-EQ-4419 (Hero Splendor)</p>
+            </div>
+          </div>
+
+          <!-- Start-Job OTP Box (Just like Uber PIN) -->
+          <div class="bg-slate-950 border-2 border-amber-500/60 rounded-2xl px-3.5 py-2.5 text-center shrink-0">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-amber-400">Start-Job OTP</span>
+            <span id="booking-start-otp" class="text-xl font-mono font-extrabold tracking-widest text-white">7394</span>
+          </div>
+        </div>
+
+        <!-- Job Summary & Action Controls -->
+        <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between text-xs">
+          <div>
+            <span class="text-slate-400 block">Booked Service</span>
+            <strong id="tracking-service-summary" class="text-white text-sm">Plumber — Tap Leak Fix</strong>
+          </div>
+          <div class="text-right">
+            <span class="text-slate-400 block">Est. Payable</span>
+            <strong id="tracking-fare-summary" class="text-emerald-400 text-base font-extrabold">₹198</strong>
+          </div>
+        </div>
+
+        <!-- Interactive Simulation Controls -->
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <button id="btn-simulate-arrival" onclick="simulateWorkerArrival()" class="py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm transition">
+            Verify OTP &amp; Start Work
+          </button>
+          <button onclick="cancelActiveBooking()" class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-rose-500/20 hover:text-rose-300 border border-slate-700 text-slate-300 font-semibold text-xs sm:text-sm transition">
+            Cancel Booking
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC (STATE, PRICING, OTP, DIY GUIDES & LIVE TRACKING)   -->
+  <!-- ===================================================================== -->
+  <script>
+    // --- 1. CORE DATA & STATE ---
+    const SERVICES = [
+      {
+        id: 'plumber',
+        name: 'Plumber',
+        basePrice: 149,
+        techName: 'Rajesh Kumar',
+        techRole: 'Master Plumber • 8 Yrs Exp',
+        initials: 'RK',
+        issues: ['Leaking Tap / Mixer', 'Blocked Sink / Drain', 'Flush Tank Repair', 'Water Motor Issue'],
+        icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/></svg>`
+      },
+      {
+        id: 'electrician',
+        name: 'Electrician',
+        basePrice: 149,
+        techName: 'Suresh Nair',
+        techRole: 'Licensed Wireman • 10 Yrs Exp',
+        initials: 'SN',
+        issues: ['MCB / Fuse Tripping', 'Fan Regulator / Capacitor', 'Switchboard Sparking', 'Inverter Wiring'],
+        icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/></svg>`
+      },
+      {
+        id: 'ac',
+        name: 'AC & Fridge',
+        basePrice: 249,
+        techName: 'Imran Shaikh',
+        techRole: 'HVAC Specialist • 7 Yrs Exp',
+        initials: 'IS',
+        issues: ['AC Not Cooling', 'Water Dripping Inside', 'Foam Jet Servicing', 'Gas Top-up Check'],
+        icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m0-18l-3 3m3-3l3 3m-3 15l-3-3m3 3l3-3M3 12h18M3 12l3-3m-3 3l3 3m15-3l-3-3m3 3l-3 3"/></svg>`
+      },
+      {
+        id: 'carpenter',
+        name: 'Carpenter',
+        basePrice: 199,
+        techName: 'Mahesh Vishwakarma',
+        techRole: 'Senior Carpenter • 12 Yrs Exp',
+        initials: 'MV',
+        issues: ['Door Lock Jammed', 'Cupboard Hinge Loose', 'Curtain Rod Fitting', 'Bed Frame Noise'],
+        icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l6.837-5.63"/></svg>`
+      },
+      {
+        id: 'appliance',
+        name: 'Appliances',
+        basePrice: 199,
+        techName: 'Vikram Rathod',
+        techRole: 'Appliance Engineer • 6 Yrs Exp',
+        initials: 'VR',
+        issues: ['Washing Machine Drain', 'RO Water Purifier Filter', 'Microwave Heating', 'Geyser Thermostat'],
+        icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>`
+      },
+      {
+        id: 'cleaning',
+        name: 'Deep Clean',
+        basePrice: 399,
+        techName: 'Deepak & Team',
+        techRole: 'Hygiene Crew • 4.9★ Rated',
+        initials: 'DT',
+        issues: ['Bathroom Descaling', 'Kitchen Chimney Clean', 'Sofa Shampooing', 'Water Tank Cleaning'],
+        icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/></svg>`
+      }
+    ];
+
+    const DIY_TUTORIALS = [
+      {
+        id: 'diy-1',
+        title: 'Fix a Dripping Bathroom Tap in 10 Mins',
+        category: 'Plumbing',
+        duration: '08:45',
+        difficulty: 'Beginner',
+        savesAmount: '₹250',
+        safetyNote: 'Close the main angle valve under the sink before loosening the tap spindle.',
+        tools: ['Adjustable Spanner', 'Flat Screwdriver', '₹15 Rubber Washer / Spindle', 'Teflon Tape'],
+        steps: [
+          'Turn off the main angle valve under the washbasin or overhead tank line so water stops completely.',
+          'Pop off the small decorative cap on top of the tap handle using a flat screwdriver and unscrew the central screw.',
+          'Unscrew the brass valve body counter-clockwise with an adjustable spanner and pull out the worn rubber washer.',
+          'Insert the new ₹15 rubber washer, wrap 3 clockwise rounds of Teflon tape on threads, and reassemble tightly.'
+        ]
+      },
+      {
+        id: 'diy-2',
+        title: 'Unclog Slow Kitchen Sink Without Harsh Acid',
+        category: 'Plumbing',
+        duration: '06:20',
+        difficulty: 'Easy',
+        savesAmount: '₹300',
+        safetyNote: 'Never mix chemical drain acids with bleach or boiling water—use safe baking soda & vinegar.',
+        tools: ['1 Cup Baking Soda', '1 Cup White Vinegar', 'Kettle of Hot Water', 'Cup Plunger'],
+        steps: [
+          'Remove standing water and clear visible food debris from the stainless steel sink strainer.',
+          'Pour 1 full cup of baking soda directly into the drain pipe followed immediately by 1 cup of white vinegar.',
+          'Cover the drain hole with a damp cloth for 10 minutes while the natural fizz dissolves trapped grease.',
+          'Flush thoroughly with 2 liters of hot water and give 4-5 firm pumps with a rubber plunger.'
+        ]
+      },
+      {
+        id: 'diy-3',
+        title: 'Diagnose & Reset a Tripping MCB Safely',
+        category: 'Electrical',
+        duration: '05:15',
+        difficulty: 'Safety First',
+        savesAmount: '₹200',
+        safetyNote: 'Always wear dry rubber slippers and keep hands completely dry before touching the DB box.',
+        tools: ['Dry Rubber Slippers', 'Neon Line Tester', 'Mobile Torchlight'],
+        steps: [
+          'Wear dry rubber-soled footwear and ensure hands are dry before opening the main distribution (DB) box.',
+          'Unplug heavy appliances (water geyser, steam iron, microwave) connected to the affected room circuit.',
+          'Push the tripped MCB switch firmly all the way down to OFF, then flip it cleanly up to ON.',
+          'Plug appliances back in one by one—whichever appliance trips the MCB again has a short circuit and needs repair.'
+        ]
+      },
+      {
+        id: 'diy-4',
+        title: 'Split AC Filter Deep Clean for 2x Cooling',
+        category: 'Appliances',
+        duration: '09:30',
+        difficulty: 'Beginner',
+        savesAmount: '₹499',
+        safetyNote: 'Switch off the AC power from the main MCB/stabilizer before lifting the indoor front panel.',
+        tools: ['Soft Paintbrush', 'Mild Liquid Soap', 'Microfiber Cloth', 'Sturdy Stool'],
+        steps: [
+          'Turn off the AC power supply from the main wall switch or MCB before opening the indoor unit.',
+          'Gently lift both sides of the front plastic flap until it clicks open and slide out the two nylon mesh filters.',
+          'Wash the dust filters under running tap water with mild soap—never scrub with a hard metal brush.',
+          'Shake off water, dry in shade for 20 minutes, slide the filters back into their slots, and snap the front cover shut.'
+        ]
+      },
+      {
+        id: 'diy-5',
+        title: 'Fix a Running Toilet Flush Tank in 8 Mins',
+        category: 'Plumbing',
+        duration: '07:10',
+        difficulty: 'Beginner',
+        savesAmount: '₹350',
+        safetyNote: 'Lift the ceramic cistern lid carefully and place it flat on a towel so it does not crack.',
+        tools: ['Sponge / Old Cloth', 'Adjustable Pliers', 'Replacement Silicone Flapper Seal'],
+        steps: [
+          'Close the angle cock valve behind the toilet commode and flush once to empty the cistern tank.',
+          'Lift off the top cistern lid carefully and check if the float ball arm is bent or stuck against the tank wall.',
+          'Unclip the rubber flapper valve at the bottom of the tank and wipe away any limescale buildup around the rim.',
+          'Snap on a clean silicone flapper seal, turn the water valve back on, and verify the water stops at the fill line.'
+        ]
+      },
+      {
+        id: 'diy-6',
+        title: 'Fix Squeaky Door Hinges & Sticky Latches',
+        category: 'Appliances',
+        duration: '04:40',
+        difficulty: 'Super Easy',
+        savesAmount: '₹199',
+        safetyNote: 'Avoid using thick cooking oil, which attracts dust—use machine oil or silicone spray.',
+        tools: ['Machine Oil / Silicone Spray', 'Old Newspaper', 'Microfiber Wipe', 'Screwdriver'],
+        steps: [
+          'Place newspaper underneath the door hinge to protect floor tiles from oil drips.',
+          'Tighten any loose hinge screws on both the door leaf and wooden frame using a star screwdriver.',
+          'Apply 2-3 drops of light machine oil or silicone lubricant to the top of each hinge pin.',
+          'Swing the door back and forth 10 times so the lubricant penetrates, then wipe excess oil with a cloth.'
+        ]
+      }
+    ];
+
+    const VERIFIED_PROS = [
+      {
+        id: 'pro-1',
+        name: 'Rajesh Kumar',
+        role: 'Master Plumber',
+        exp: '8 Yrs Exp',
+        jobs: '1,420+ Homes Served',
+        rating: '4.94',
+        badgeId: 'FK-MUM-1042',
+        policeStatus: 'Mumbai Police NOC Cleared',
+        kycStatus: 'Aadhaar & Address Verified',
+        skillScore: '98% Practical Trade Score',
+        specialty: 'Concealed Piping, Leak Detection & Bathroom Fittings',
+        initials: 'RK',
+        serviceId: 'plumber'
+      },
+      {
+        id: 'pro-2',
+        name: 'Suresh Nair',
+        role: 'Licensed Wireman & Electrician',
+        exp: '10 Yrs Exp',
+        jobs: '1,890+ Homes Served',
+        rating: '4.96',
+        badgeId: 'FK-MUM-0874',
+        policeStatus: 'Mumbai Police NOC Cleared',
+        kycStatus: 'Govt. Wireman License + KYC',
+        skillScore: '99% Safety Audit Score',
+        specialty: 'MCB/DB Box Faults, Inverter Wiring & Short-Circuit Fix',
+        initials: 'SN',
+        serviceId: 'electrician'
+      },
+      {
+        id: 'pro-3',
+        name: 'Imran Shaikh',
+        role: 'Senior HVAC & AC Engineer',
+        exp: '7 Yrs Exp',
+        jobs: '1,150+ Homes Served',
+        rating: '4.92',
+        badgeId: 'FK-MUM-1290',
+        policeStatus: 'Mumbai Police NOC Cleared',
+        kycStatus: 'Aadhaar & Biometric Verified',
+        skillScore: '96% Cooling Diagnostics Score',
+        specialty: 'Split/Window AC Gas Refill, PCB Repair & Jet Service',
+        initials: 'IS',
+        serviceId: 'ac'
+      },
+      {
+        id: 'pro-4',
+        name: 'Mahesh Vishwakarma',
+        role: 'Master Carpenter & Locksmith',
+        exp: '12 Yrs Exp',
+        jobs: '2,110+ Homes Served',
+        rating: '4.95',
+        badgeId: 'FK-MUM-0519',
+        policeStatus: 'Mumbai Police NOC Cleared',
+        kycStatus: 'Aadhaar & Permanent Address Verified',
+        skillScore: '97% Craftsmanship Score',
+        specialty: 'Smart Door Locks, Modular Hinges & Furniture Repair',
+        initials: 'MV',
+        serviceId: 'carpenter'
+      }
+    ];
+
+    // Application State
+    let state = {
+      selectedServiceId: 'plumber',
+      bookingSpeed: 'instant', // 'instant' or 'scheduled'
+      membership: 'none', // 'none', 'diy', 'elite'
+      user: {
+        loggedIn: false,
+        name: 'Guest User',
+        phone: ''
+      },
+      address: {
+        flat: 'Flat 402, Green View Apt',
+        area: 'Andheri West',
+        pin: '400053',
+        city: 'Mumbai'
+      },
+      pendingLoginOtp: '4829',
+      activeBooking: null,
+      etaSeconds: 720,
+      etaInterval: null
+    };
+
+    // --- 2. INITIALIZATION ---
+    window.addEventListener('DOMContentLoaded', () => {
+      renderServiceCategories();
+      updateQuickIssues();
+      recalculateFare();
+      renderDiyTutorials('all');
+      renderTrustedPros();
+      initChatbot();
+    });
+
+    // --- 3. BOOKING WIDGET RENDERING & PRICING ---
+    function renderServiceCategories() {
+      const grid = document.getElementById('service-category-grid');
+      grid.innerHTML = SERVICES.map(srv => {
+        const isSelected = srv.id === state.selectedServiceId;
+        return `
+          <button type="button" onclick="selectServiceCategory('${srv.id}')"
+            class="p-3 rounded-2xl border text-left transition-all flex flex-col justify-between gap-2 ${
+              isSelected
+                ? 'bg-amber-500/15 border-amber-400 text-white shadow-md shadow-amber-500/10'
+                : 'bg-slate-950/80 border-slate-800 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+            }">
+            <div class="flex items-center justify-between">
+              <span class="${isSelected ? 'text-amber-400' : 'text-slate-400'}">${srv.icon}</span>
+              <span class="text-[11px] font-bold ${isSelected ? 'text-amber-300' : 'text-slate-500'}">₹${srv.basePrice}</span>
+            </div>
+            <span class="text-xs font-bold tracking-tight">${srv.name}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectServiceCategory(id) {
+      state.selectedServiceId = id;
+      renderServiceCategories();
+      updateQuickIssues();
+      recalculateFare();
+    }
+
+    function updateQuickIssues() {
+      const service = SERVICES.find(s => s.id === state.selectedServiceId);
+      const container = document.getElementById('quick-issue-pills');
+      container.innerHTML = service.issues.map(issue => `
+        <button type="button" onclick="fillIssueText('${issue}')"
+          class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-300 border border-slate-700/80 transition">
+          + ${issue}
+        </button>
+      `).join('');
+    }
+
+    function fillIssueText(text) {
+      document.getElementById('problem-input').value = text;
+    }
+
+    function setBookingSpeed(speed) {
+      state.bookingSpeed = speed;
+      const btnInstant = document.getElementById('btn-speed-instant');
+      const btnSched = document.getElementById('btn-speed-scheduled');
+      if (speed === 'instant') {
+        btnInstant.className = 'py-2 px-2 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition shadow';
+        btnSched.className = 'py-2 px-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+      } else {
+        btnSched.className = 'py-2 px-2 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition shadow';
+        btnInstant.className = 'py-2 px-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+      }
+      recalculateFare();
+    }
+
+    function recalculateFare() {
+      const service = SERVICES.find(s => s.id === state.selectedServiceId);
+      const base = service.basePrice;
+      const dispatch = state.bookingSpeed === 'instant' ? 49 : 0;
+
+      document.getElementById('fare-service-label').textContent = `${service.name} Inspection & Base Visit`;
+      document.getElementById('fare-base-amount').textContent = `₹${base}`;
+      document.getElementById('fare-dispatch-amount').textContent = dispatch === 0 ? 'FREE' : `₹${dispatch}`;
+
+      let total = base + dispatch;
+      const discountRow = document.getElementById('fare-discount-row');
+
+      if (state.membership === 'elite') {
+        const discount = Math.round(base * 0.2) + dispatch;
+        total = Math.max(99, total - discount);
+        discountRow.classList.remove('hidden');
+        discountRow.classList.add('flex');
+        document.getElementById('fare-discount-amount').textContent = `-₹${discount}`;
+      } else {
+        discountRow.classList.add('hidden');
+        discountRow.classList.remove('flex');
+      }
+
+      document.getElementById('fare-total-amount').textContent = `₹${total}`;
+      return total;
+    }
+
+    // --- 4. DUAL PREMIUM MEMBERSHIP LOGIC ---
+    function activateMembership(plan) {
+      state.membership = plan;
+
+      const badgeBooking = document.getElementById('membership-badge-booking');
+      const diyBadge = document.getElementById('badge-diy-active');
+      const eliteBadge = document.getElementById('badge-elite-active');
+
+      if (plan === 'diy') {
+        badgeBooking.textContent = 'DIY Pro Plus Member';
+        badgeBooking.className = 'text-xs font-bold px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40';
+        diyBadge.classList.remove('hidden');
+        eliteBadge.classList.add('hidden');
+        showToast('DIY Pro Plus Activated! Live 1-on-1 master technician video support unlocked.', 'amber');
+      } else if (plan === 'elite') {
+        badgeBooking.textContent = 'HomeCare Elite VIP';
+        badgeBooking.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        eliteBadge.classList.remove('hidden');
+        diyBadge.classList.add('hidden');
+        showToast('HomeCare Elite Activated! ₹0 express fees + 20% off labor + 30-day warranty unlocked.', 'emerald');
+      }
+
+      recalculateFare();
+    }
+
+    // --- 5. FREE DIY TUTORIAL HUB & MODAL ---
+    function renderDiyTutorials(filterCat) {
+      // Update filter buttons UI
+      document.querySelectorAll('.diy-filter-btn').forEach(btn => {
+        if (btn.dataset.cat === filterCat) {
+          btn.className = 'diy-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 transition';
+        } else {
+          btn.className = 'diy-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white transition';
+        }
+      });
+
+      const filtered = filterCat === 'all' ? DIY_TUTORIALS : DIY_TUTORIALS.filter(t => t.category === filterCat);
+      const grid = document.getElementById('diy-cards-grid');
+
+      grid.innerHTML = filtered.map(tut => `
+        <div onclick="openDiyTutorial('${tut.id}')" class="cursor-pointer group rounded-2xl bg-slate-900 border border-slate-800 hover:border-emerald-500/60 overflow-hidden flex flex-col justify-between transition-all shadow-lg">
+          <div>
+            <!-- Guide Header Graphic -->
+            <div class="h-36 bg-gradient-to-br from-slate-800 via-slate-900 to-slate-950 relative p-4 flex flex-col justify-between border-b border-slate-800">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-slate-950/80 text-amber-300 border border-slate-700">${tut.category}</span>
+                <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">100% FREE GUIDE</span>
+              </div>
+
+              <!-- Step-by-Step Icon Circle -->
+              <div class="w-11 h-11 rounded-full bg-amber-500 text-slate-950 flex items-center justify-center mx-auto group-hover:scale-110 transition-transform shadow-lg">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
+              </div>
+
+              <div class="flex items-center justify-between text-[11px] text-slate-400">
+                <span>⏱ ${tut.duration} • ${tut.steps.length} Steps</span>
+                <span class="text-emerald-400 font-semibold">Saves ~${tut.savesAmount}</span>
+              </div>
+            </div>
+
+            <div class="p-4">
+              <h3 class="text-base font-bold text-white group-hover:text-amber-300 transition leading-snug">${tut.title}</h3>
+              <p class="text-xs text-slate-400 mt-1.5">Difficulty: <span class="text-slate-200 font-medium">${tut.difficulty}</span> • ${tut.tools.length} Household Tools</p>
+            </div>
+          </div>
+
+          <div class="px-4 pb-4">
+            <div class="w-full py-2.5 rounded-xl text-center text-xs font-bold bg-slate-800 text-emerald-300 group-hover:bg-emerald-500 group-hover:text-slate-950 transition">
+              Read Free Fixing Steps →
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterDiyTutorials(cat) {
+      renderDiyTutorials(cat);
+    }
+
+    function openDiyTutorial(id) {
+      const tut = DIY_TUTORIALS.find(t => t.id === id);
+      if (!tut) return;
+
+      const modal = document.getElementById('diy-modal');
+      const content = document.getElementById('diy-modal-content');
+
+      content.innerHTML = `
+        <div class="space-y-5">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">FREE DIY GUIDE</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-400">${tut.category} • ${tut.duration} • Saves ${tut.savesAmount}</span>
+            </div>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-white mt-1">${tut.title}</h3>
+          </div>
+
+          <!-- Safety Banner -->
+          <div class="rounded-2xl bg-amber-500/10 border border-amber-500/30 p-4 flex items-start gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 text-lg">⚠️</div>
+            <div class="text-xs sm:text-sm text-amber-100">
+              <strong class="text-amber-300 block mb-0.5">Mandatory Safety Precaution:</strong>
+              ${tut.safetyNote}
+            </div>
+          </div>
+
+          <!-- Required Tools Checklist -->
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">1. Gather Required Tools &amp; Parts</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${tut.tools.map(tool => `
+                <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200 cursor-pointer hover:border-slate-700">
+                  <input type="checkbox" class="accent-emerald-500 w-4 h-4 rounded" />
+                  <span>${tool}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Step-by-Step Instructions -->
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">2. Follow Step-by-Step Fixing Instructions</h4>
+            <div class="space-y-2.5">
+              ${tut.steps.map((step, idx) => `
+                <div class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-950/90 border border-slate-800/90">
+                  <span class="w-6 h-6 rounded-full bg-emerald-500 text-slate-950 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                  <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${step}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="pt-3 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-800">
+            <span class="text-xs text-slate-400">Need a verified technician at your door instead?</span>
+            <button onclick="closeDiyModal(); location.href='#book-now';" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition">
+              Book Trusted Expert (30 Mins)
+            </button>
+          </div>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDiyModal() {
+      const modal = document.getElementById('diy-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // --- 5B. TRUSTED & VERIFIED SERVICING PROFESSIONALS ---
+    function renderTrustedPros() {
+      const grid = document.getElementById('trusted-pros-grid');
+      if (!grid) return;
+
+      grid.innerHTML = VERIFIED_PROS.map(pro => `
+        <div class="rounded-3xl bg-slate-900/90 border border-slate-800 hover:border-emerald-500/50 p-5 flex flex-col justify-between transition-all shadow-xl">
+          <div>
+            <div class="flex items-start justify-between gap-3 mb-4">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-slate-950 font-extrabold text-base shadow">
+                  ${pro.initials}
+                </div>
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <h3 class="text-sm font-extrabold text-white">${pro.name}</h3>
+                    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd"/></svg>
+                  </div>
+                  <p class="text-xs text-slate-400">${pro.role}</p>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-300 text-xs font-bold shrink-0">${pro.rating} ★</span>
+            </div>
+
+            <!-- Verification Badges -->
+            <div class="space-y-1.5 mb-4 text-[11px]">
+              <div class="flex items-center gap-2 text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1.5 rounded-xl font-medium">
+                <span>🛡️</span>
+                <span>${pro.policeStatus}</span>
+              </div>
+              <div class="flex items-center gap-2 text-slate-300 bg-slate-950/90 border border-slate-800 px-2.5 py-1.5 rounded-xl">
+                <span>🪪</span>
+                <span>${pro.kycStatus}</span>
+              </div>
+            </div>
+
+            <p class="text-xs text-slate-400 leading-relaxed mb-3">
+              <strong class="text-slate-200">Specialty:</strong> ${pro.specialty}
+            </p>
+          </div>
+
+          <div class="pt-3 border-t border-slate-800 space-y-2">
+            <div class="flex items-center justify-between text-[11px] text-slate-400">
+              <span>${pro.exp}</span>
+              <span class="text-emerald-400 font-semibold">${pro.jobs}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="openTrustCertificate('${pro.id}')" class="py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold transition">
+                View KYC Badge
+              </button>
+              <button onclick="bookSpecificPro('${pro.serviceId}', '${pro.name}')" class="py-2 px-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-extrabold transition">
+                Book Expert
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openTrustCertificate(proId) {
+      const pro = VERIFIED_PROS.find(p => p.id === proId);
+      if (!pro) return;
+
+      const modal = document.getElementById('trust-cert-modal');
+      const content = document.getElementById('trust-cert-content');
+
+      content.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center text-2xl">🛡️</div>
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">FixKar Trust &amp; Safety Record</span>
+              <h3 class="text-lg font-extrabold text-white">${pro.name}</h3>
+              <p class="text-xs text-slate-400">Badge ID: <span class="font-mono text-amber-300">${pro.badgeId}</span></p>
+            </div>
+          </div>
+
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2.5 text-xs">
+            <div class="flex justify-between">
+              <span class="text-slate-400">Police Background Check</span>
+              <span class="text-emerald-400 font-bold">✓ CLEARED (2026)</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">Aadhaar &amp; Address KYC</span>
+              <span class="text-emerald-400 font-bold">✓ VERIFIED</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">Practical Trade Assessment</span>
+              <span class="text-amber-300 font-bold">${pro.skillScore}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">Customer Safety Rating</span>
+              <span class="text-white font-bold">${pro.rating} / 5.0 (${pro.jobs})</span>
+            </div>
+          </div>
+
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            Every FixKar visit is protected by our <strong class="text-slate-200">4-Digit Start-Job OTP</strong> and <strong class="text-emerald-400">₹10,000 Home Damage Protection</strong>.
+          </p>
+
+          <button onclick="closeTrustCertModal(); bookSpecificPro('${pro.serviceId}', '${pro.name}');" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition">
+            Book ${pro.name} Now
+          </button>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeTrustCertModal() {
+      const modal = document.getElementById('trust-cert-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function bookSpecificPro(serviceId, proName) {
+      selectServiceCategory(serviceId);
+      document.getElementById('book-now').scrollIntoView({ behavior: 'smooth' });
+      showToast(`Selected ${proName}'s category! Click "Request Instant Expert" to dispatch.`, 'emerald');
+    }
+
+    // --- 6. REGISTRATION, OTP & ADDRESS MODAL ---
+    function openAuthModal(tab = 'login') {
+      const modal = document.getElementById('auth-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      switchAuthTab(tab);
+    }
+
+    function closeAuthModal() {
+      const modal = document.getElementById('auth-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function switchAuthTab(tab) {
+      const loginView = document.getElementById('auth-view-login');
+      const addrView = document.getElementById('auth-view-address');
+      const tabLogin = document.getElementById('tab-auth-login');
+      const tabAddr = document.getElementById('tab-auth-address');
+
+      if (tab === 'login') {
+        loginView.classList.remove('hidden');
+        addrView.classList.add('hidden');
+        tabLogin.className = 'px-4 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition';
+        tabAddr.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+      } else {
+        addrView.classList.remove('hidden');
+        loginView.classList.add('hidden');
+        tabAddr.className = 'px-4 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition';
+        tabLogin.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+      }
+    }
+
+    function sendLoginOtp() {
+      const name = document.getElementById('reg-name-input').value.trim() || 'Rohan Sharma';
+      const phone = document.getElementById('reg-phone-input').value.trim();
+
+      if (phone.length < 10 || isNaN(phone)) {
+        showToast('Please enter a valid 10-digit Indian mobile number.', 'rose');
+        return;
+      }
+
+      const randomOtp = Math.floor(1000 + Math.random() * 9000).toString();
+      state.pendingLoginOtp = randomOtp;
+      state.user.name = name;
+      state.user.phone = phone;
+
+      document.getElementById('display-sent-phone').textContent = `+91 ${phone}`;
+      document.getElementById('simulated-login-otp-hint').textContent = randomOtp;
+
+      document.getElementById('otp-step-phone').classList.add('hidden');
+      document.getElementById('otp-step-verify').classList.remove('hidden');
+
+      // Auto-focus first OTP box
+      const boxes = document.querySelectorAll('.otp-digit-box');
+      boxes.forEach(b => b.value = '');
+      boxes[0].focus();
+      showToast(`OTP ${randomOtp} sent to +91 ${phone}`, 'emerald');
+    }
+
+    function handleOtpInput(el, idx) {
+      el.value = el.value.replace(/[^0-9]/g, '');
+      const boxes = document.querySelectorAll('.otp-digit-box');
+      if (el.value && idx < 3) {
+        boxes[idx + 1].focus();
+      }
+    }
+
+    function resetOtpStep() {
+      document.getElementById('otp-step-verify').classList.add('hidden');
+      document.getElementById('otp-step-phone').classList.remove('hidden');
+    }
+
+    function verifyLoginOtp() {
+      const boxes = document.querySelectorAll('.otp-digit-box');
+      const entered = Array.from(boxes).map(b => b.value).join('');
+
+      if (entered !== state.pendingLoginOtp) {
+        showToast(`Incorrect OTP. Hint: Enter ${state.pendingLoginOtp}`, 'rose');
+        return;
+      }
+
+      state.user.loggedIn = true;
+      document.getElementById('header-user-label').textContent = state.user.name.split(' ')[0];
+      showToast(`Welcome ${state.user.name}! Account verified via OTP.`, 'emerald');
+      closeAuthModal();
+    }
+
+    function saveServiceAddress() {
+      const flat = document.getElementById('addr-flat-input').value.trim() || 'Flat 402';
+      const area = document.getElementById('addr-area-input').value.trim() || 'Andheri West';
+      const pin = document.getElementById('addr-pin-input').value.trim() || '400053';
+      const city = document.getElementById('addr-city-input').value;
+
+      state.address = { flat, area, pin, city };
+      document.getElementById('header-address-label').textContent = `${area}, ${city}`;
+      document.getElementById('booking-address-text').textContent = `${flat}, ${area} (${pin})`;
+
+      showToast('Doorstep service address updated!', 'emerald');
+      closeAuthModal();
+    }
+
+    // --- 7. UBER-STYLE INSTANT BOOKING & LIVE TRACKING DISPATCH ---
+    function initiateBooking() {
+      // Prompt OTP registration if user hasn't verified yet
+      if (!state.user.loggedIn) {
+        showToast('Quick step: Verify your mobile number with OTP to dispatch an expert!', 'amber');
+        openAuthModal('login');
+        return;
+      }
+
+      const service = SERVICES.find(s => s.id === state.selectedServiceId);
+      const issueText = document.getElementById('problem-input').value.trim() || service.issues[0];
+      const totalFare = recalculateFare();
+      const jobOtp = Math.floor(1000 + Math.random() * 9000);
+      const bookingId = `#FK-${Math.floor(1000 + Math.random() * 9000)}`;
+
+      state.activeBooking = {
+        id: bookingId,
+        service,
+        issueText,
+        totalFare,
+        jobOtp,
+        status: 'en_route'
+      };
+
+      // Populate Tracking Modal
+      document.getElementById('tracking-booking-id').textContent = bookingId;
+      document.getElementById('tracking-dest-address').textContent = `${state.address.flat}, ${state.address.area}`;
+      document.getElementById('assigned-tech-name').textContent = service.techName;
+      document.getElementById('assigned-tech-role').textContent = `${service.techRole} • Verified`;
+      document.getElementById('booking-start-otp').textContent = jobOtp;
+      document.getElementById('tracking-service-summary').textContent = `${service.name} — ${issueText}`;
+      document.getElementById('tracking-fare-summary').textContent = `₹${totalFare}`;
+
+      const statusBadge = document.getElementById('dispatch-status-badge');
+      statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Expert En Route • <span id="dispatch-eta-text">12 mins away</span>`;
+
+      const arriveBtn = document.getElementById('btn-simulate-arrival');
+      arriveBtn.textContent = 'Verify OTP & Start Work';
+      arriveBtn.disabled = false;
+      arriveBtn.className = 'py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm transition';
+
+      // Show Nav Live Booking Indicator
+      const navBtn = document.getElementById('nav-active-booking-btn');
+      navBtn.classList.remove('hidden');
+      navBtn.classList.add('inline-flex');
+
+      openTrackingDrawer();
+      startLiveRadarAnimation();
+      showToast(`${service.techName} assigned! Share Start-Job OTP ${jobOtp} when he arrives.`, 'emerald');
+    }
+
+    function openTrackingDrawer() {
+      const modal = document.getElementById('tracking-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeTrackingDrawer() {
+      const modal = document.getElementById('tracking-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function startLiveRadarAnimation() {
+      if (state.etaInterval) clearInterval(state.etaInterval);
+      let progress = 0.25; // 25% along path
+      const pin = document.getElementById('worker-map-pin');
+      const pathProgress = document.getElementById('live-route-progress');
+
+      state.etaInterval = setInterval(() => {
+        if (!state.activeBooking || state.activeBooking.status !== 'en_route') {
+          clearInterval(state.etaInterval);
+          return;
+        }
+        progress = Math.min(0.92, progress + 0.04);
+        // Quadratic Bezier interpolation from (70,120) via (190,35) to (330,85)
+        const t = progress;
+        const x = (1 - t) * (1 - t) * 70 + 2 * (1 - t) * t * 190 + t * t * 330;
+        const y = (1 - t) * (1 - t) * 120 + 2 * (1 - t) * t * 35 + t * t * 85;
+        pin.setAttribute('transform', `translate(${x.toFixed(1)}, ${y.toFixed(1)})`);
+        pathProgress.setAttribute('stroke-dashoffset', Math.max(20, 300 - progress * 280).toFixed(0));
+
+        const minsLeft = Math.max(1, Math.round((1 - progress) * 15));
+        const etaEl = document.getElementById('dispatch-eta-text');
+        if (etaEl) etaEl.textContent = `${minsLeft} mins away`;
+      }, 1500);
+    }
+
+    function simulateWorkerArrival() {
+      if (!state.activeBooking) return;
+      state.activeBooking.status = 'in_progress';
+      clearInterval(state.etaInterval);
+
+      const pin = document.getElementById('worker-map-pin');
+      pin.setAttribute('transform', 'translate(318, 85)');
+
+      const statusBadge = document.getElementById('dispatch-status-badge');
+      statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> OTP Verified (${state.activeBooking.jobOtp}) • Repair In Progress`;
+
+      const arriveBtn = document.getElementById('btn-simulate-arrival');
+      arriveBtn.textContent = '✓ Work Started Safely';
+      arriveBtn.disabled = true;
+      arriveBtn.className = 'py-3 px-4 rounded-xl bg-slate-800 text-emerald-400 border border-emerald-500/40 font-bold text-xs sm:text-sm cursor-default';
+
+      showToast(`Start-Job OTP ${state.activeBooking.jobOtp} verified! Technician has begun the repair.`, 'emerald');
+    }
+
+    function cancelActiveBooking() {
+      clearInterval(state.etaInterval);
+      state.activeBooking = null;
+      const navBtn = document.getElementById('nav-active-booking-btn');
+      navBtn.classList.add('hidden');
+      navBtn.classList.remove('inline-flex');
+      closeTrackingDrawer();
+      showToast('Booking cancelled. No cancellation fee charged.', 'amber');
+    }
+
+    // --- 8. CUSTOM NON-BLOCKING TOAST SYSTEM ---
+    function showToast(message, tone = 'emerald') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const borderClass = tone === 'rose'
+        ? 'border-rose-500/50 bg-slate-900 text-rose-200'
+        : tone === 'amber'
+          ? 'border-amber-500/50 bg-slate-900 text-amber-200'
+          : 'border-emerald-500/50 bg-slate-900 text-emerald-200';
+
+      toast.className = `pointer-events-auto border ${borderClass} px-4 py-3 rounded-2xl shadow-2xl text-xs sm:text-sm font-medium flex items-center justify-between gap-3 transition-all duration-300`;
+      toast.innerHTML = `
+        <span>${message}</span>
+        <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-white font-bold">✕</button>
+      `;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        if (toast.parentElement) toast.remove();
+      }, 4500);
+    }
+
+    // --- 9. FIXKAR SAHAYAK AI CHATBOT ---
+    let chatOpen = false;
+
+    function initChatbot() {
+      const feed = document.getElementById('chat-messages-feed');
+      if (!feed) return;
+      appendBotMessage(
+        "Namaste! 👋 Main hoon <strong>FixKar Sahayak AI</strong>. Ask me how to fix a home issue yourself (free steps!), check repair rates, or verify our background-checked technicians."
+      );
+    }
+
+    function toggleChatbot(forceState) {
+      const win = document.getElementById('chatbot-window');
+      chatOpen = typeof forceState === 'boolean' ? forceState : !chatOpen;
+      if (chatOpen) {
+        win.classList.remove('hidden');
+        win.classList.add('flex');
+        document.getElementById('chat-user-input').focus();
+      } else {
+        win.classList.add('hidden');
+        win.classList.remove('flex');
+      }
+    }
+
+    function sendQuickChat(promptText) {
+      if (!chatOpen) toggleChatbot(true);
+      processUserChatMessage(promptText);
+    }
+
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-user-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      processUserChatMessage(text);
+    }
+
+    function processUserChatMessage(userText) {
+      appendUserMessage(userText);
+
+      const feed = document.getElementById('chat-messages-feed');
+      const typingId = 'typing-' + Date.now();
+      const typingDiv = document.createElement('div');
+      typingDiv.id = typingId;
+      typingDiv.className = 'flex items-center gap-1.5 text-slate-400 text-xs px-3 py-2 rounded-2xl bg-slate-900 border border-slate-800 w-fit';
+      typingDiv.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-bounce"></span><span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-bounce" style="animation-delay:0.15s"></span><span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-bounce" style="animation-delay:0.3s"></span>`;
+      feed.appendChild(typingDiv);
+      feed.scrollTop = feed.scrollHeight;
+
+      setTimeout(() => {
+        const el = document.getElementById(typingId);
+        if (el) el.remove();
+        const reply = generateSmartRepairReply(userText);
+        appendBotMessage(reply.html, reply.action);
+      }, 550);
+    }
+
+    function generateSmartRepairReply(query) {
+      const q = query.toLowerCase();
+
+      if (q.includes('tap') || q.includes('leak') || q.includes('pipe') || q.includes('plumb')) {
+        return {
+          html: `💧 <strong>Dripping Tap / Leak Fix:</strong><br/>1. Close the angle valve under the sink.<br/>2. Unscrew the tap spindle &amp; replace the ₹15 rubber washer with Teflon tape.<br/>Need a verified plumber? Base visit starts at <strong>₹149</strong>.`,
+          action: { label: 'Open Free Tap Fix Guide', fn: "openDiyTutorial('diy-1')" }
+        };
+      }
+
+      if (q.includes('mcb') || q.includes('trip') || q.includes('power') || q.includes('electric') || q.includes('spark')) {
+        return {
+          html: `⚡ <strong>MCB Tripping Safety Steps:</strong><br/>1. Wear dry rubber slippers &amp; unplug heavy loads (geyser/iron).<br/>2. Push the tripped MCB fully down, then flip it UP.<br/>If it trips again immediately, do not force it—dispatch a licensed wireman!`,
+          action: { label: 'Read Free MCB Safety Guide', fn: "openDiyTutorial('diy-3')" }
+        };
+      }
+
+      if (q.includes('ac') || q.includes('cool') || q.includes('fridge')) {
+        return {
+          html: `❄️ <strong>AC Not Cooling Properly?</strong><br/>80% of low-cooling issues happen due to clogged indoor dust filters! You can wash them in 10 mins for free, or book an HVAC specialist at <strong>₹249</strong>.`,
+          action: { label: 'Open Free AC Filter Guide', fn: "openDiyTutorial('diy-4')" }
+        };
+      }
+
+      if (q.includes('sink') || q.includes('clog') || q.includes('drain') || q.includes('flush')) {
+        return {
+          html: `🚰 <strong>Clogged Drain / Flush Fix:</strong><br/>Pour 1 cup baking soda + 1 cup vinegar, wait 10 mins, and flush with hot water (avoid harsh acids!). Check our free step-by-step guide below:`,
+          action: { label: 'Open Free Sink Unclog Guide', fn: "openDiyTutorial('diy-2')" }
+        };
+      }
+
+      if (q.includes('trust') || q.includes('safe') || q.includes('police') || q.includes('verify') || q.includes('kyc') || q.includes('worker')) {
+        return {
+          html: `🛡️ <strong>100% Police &amp; Aadhaar KYC Verified:</strong><br/>Every FixKar technician clears Police NOC verification, address KYC, and practical trade tests. Plus, work starts only after your <strong>4-digit Start-Job OTP</strong>!`,
+          action: { label: 'See Verified Experts', fn: "toggleChatbot(false); document.getElementById('trusted-experts').scrollIntoView({behavior:'smooth'})" }
+        };
+      }
+
+      return {
+        html: `I can help you fix minor issues yourself with our <strong>100% Free DIY Guides</strong> or dispatch a <strong>Police-Verified Expert in 30 mins</strong> (starting ₹149). Which service do you need?`,
+        action: { label: 'Book Instant Expert Now', fn: "toggleChatbot(false); document.getElementById('book-now').scrollIntoView({behavior:'smooth'})" }
+      };
+    }
+
+    function appendUserMessage(text) {
+      const feed = document.getElementById('chat-messages-feed');
+      const div = document.createElement('div');
+      div.className = 'flex justify-end';
+      div.innerHTML = `<div class="bg-amber-500 text-slate-950 font-semibold px-3.5 py-2.5 rounded-2xl rounded-br-sm max-w-[82%] shadow">${escapeHtml(text)}</div>`;
+      feed.appendChild(div);
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function appendBotMessage(htmlContent, actionBtn = null) {
+      const feed = document.getElementById('chat-messages-feed');
+      const div = document.createElement('div');
+      div.className = 'flex flex-col items-start gap-1.5';
+      div.innerHTML = `
+        <div class="bg-slate-900 border border-slate-800 text-slate-200 px-3.5 py-2.5 rounded-2xl rounded-bl-sm max-w-[88%] leading-relaxed shadow">
+          ${htmlContent}
+        </div>
+        ${actionBtn ? `<button onclick="${actionBtn.fn}" class="text-[11px] font-bold px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition">${actionBtn.label} →</button>` : ''}
+      `;
+      feed.appendChild(div);
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+  </script>
+</body>
+</html>
